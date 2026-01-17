@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paiement - N°42 Records Store</title>
+    <meta name="description" content="Finalisez votre commande - N°42 Records Store">
+    <script src="https://cdn.tailwindcss.com"></script>
+        <!-- EmailJS SDK -->
+        <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+        <script>
+            (function(){
+                emailjs.init('wJ5nP1JyW6-EByJ6A'); // Remplacez par votre user ID EmailJS
+            })();
+        </script>
+        <script src="sendOrderEmail.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Bebas+Neue:wght@400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#000000",
+                        secondary: "#ffffff",
+                        accent: "#d24848",
+                        "vinyl-black": "#121212",
+                        "vinyl-gold": "#d4af37",
+                        "cd-blue": "#3182ce",
+                        "music-red": "#d24848"
+                    },
+                    fontFamily: {
+                        "inter": ["Oswald", "sans-serif"],
+                        "space": ["Bebas Neue", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d3748 100%);
+        }
+        .form-input {
+            background-color: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            font-family: Oswald, sans-serif;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #d4af37;
+            background-color: #ffffff;
+        }
+        .step-indicator {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .step {
+            flex: 1;
+            text-align: center;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            background-color: #f3f4f6;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .step.active {
+            background-color: #d4af37;
+            color: black;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50 font-inter">
+    <!-- Header & Navigation -->
+    <header class="gradient-bg text-white sticky top-0 z-50 shadow-lg">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between py-4">
+                <!-- Logo -->
+                <a href="index.html" class="flex items-center hover:opacity-80 transition-opacity">
+                    <img src="https://i.imgur.com/l49Wg2q.png" alt="N42 Records Store Logo" class="h-16">
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link text-white hover:text-vinyl-gold transition-colors duration-200 font-medium">Home</a>
+                    <a href="en-savoir-plus.html" class="nav-link text-white hover:text-vinyl-gold transition-colors duration-200 font-medium">En Savoir Plus</a>
+                    <a href="contact.html" class="nav-link text-white hover:text-vinyl-gold transition-colors duration-200 font-medium">Nous Contacter</a>
+                </nav>
+
+                <!-- User Actions -->
+                <div class="flex items-center space-x-4">
+                    <button class="relative p-2 text-white hover:text-vinyl-gold transition-colors" onclick="goToCart()">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        <span id="cart-count" class="absolute -top-1 -right-1 bg-music-red text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                    </button>
+                    <button class="md:hidden p-2 text-white hover:text-vinyl-gold transition-colors" onclick="toggleMobileMenu()">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-12">
+        <div class="max-w-6xl mx-auto">
+            <h1 class="text-4xl font-space font-bold text-primary mb-2">Finaliser votre commande</h1>
+            <p class="text-gray-600 mb-8">Vérifiez vos articles et complétez vos informations de paiement</p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Left: Checkout Form -->
+                <div class="lg:col-span-2">
+                    <!-- Step Indicator -->
+                    <div class="step-indicator mb-8">
+                        <div class="step active" id="step1-indicator">
+                            <i class="fas fa-box text-xl mb-2"></i>
+                            <p class="font-bold">Livraison</p>
+                        </div>
+                        <div class="step" id="step2-indicator">
+                            <i class="fas fa-user text-xl mb-2"></i>
+                            <p class="font-bold">Informations</p>
+                        </div>
+                        <div class="step" id="step3-indicator">
+                            <i class="fas fa-credit-card text-xl mb-2"></i>
+                            <p class="font-bold">Paiement</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 1: Delivery Method -->
+                    <div id="step1" class="bg-white rounded-lg p-8 shadow-md mb-8">
+                        <h2 class="text-2xl font-bold text-primary mb-6">Modalité de livraison</h2>
+                        
+                        <div class="space-y-4 mb-8">
+                            <label class="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-vinyl-gold transition-colors">
+                                <input type="radio" name="delivery" value="delivery" checked onchange="updateDeliveryMethod()" class="w-4 h-4">
+                                <div class="ml-4">
+                                    <p class="font-bold text-primary">Livraison à domicile</p>
+                                    <p class="text-gray-600 text-sm">Livraison en 2-3 jours ouvrables - Frais: €50.00</p>
+                                </div>
+                            </label>
+
+                            <label class="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-vinyl-gold transition-colors">
+                                <input type="radio" name="delivery" value="pickup" onchange="updateDeliveryMethod()" class="w-4 h-4">
+                                <div class="ml-4">
+                                    <p class="font-bold text-primary">Enlèvement en boutique</p>
+                                    <p class="text-gray-600 text-sm">Disponible sous 48h - Gratuit</p>
+                                    <p class="text-gray-500 text-xs mt-1">📍 Adresse: Bay City Avenue, Vespucci</p>
+                                </div>
+                            </label>
+                        </div>
+
+                        <button onclick="nextStep()" class="w-full bg-music-red hover:bg-red-600 text-white font-bold py-3 px-6 rounded-lg transition-colors">
+                            Continuer <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+
+                    <!-- Step 2: Personal Information -->
+                    <div id="step2" class="bg-white rounded-lg p-8 shadow-md mb-8 hidden">
+                        <h2 class="text-2xl font-bold text-primary mb-6">Vos informations</h2>
+                        
+                        <form class="space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-primary font-bold mb-2">Prénom</label>
+                                    <input type="text" id="firstName" placeholder="Michael" class="form-input w-full" required>
+                                </div>
+                                <div>
+                                    <label class="block text-primary font-bold mb-2">Nom</label>
+                                    <input type="text" id="lastName" placeholder="Jordan" class="form-input w-full" required>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-primary font-bold mb-2">Adresse email ((Discord))</label>
+                                <input type="email" id="email" placeholder="nomprenom@ls.gtawfr.com" class="form-input w-full" required>
+                            </div>
+
+                            <div>
+                                <label class="block text-primary font-bold mb-2">Téléphone</label>
+                                <input type="tel" id="phone" placeholder="2XXXX19" class="form-input w-full" required>
+                            </div>
+
+                            <div id="address-section">
+                                <h3 class="text-lg font-bold text-primary mb-4">Adresse de livraison</h3>
+                                
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-primary font-bold mb-2">Rue et numéro</label>
+                                        <input type="text" id="street" placeholder="123 Avenue des Citadelles" class="form-input w-full" required>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-primary font-bold mb-2">Code postal</label>
+                                            <input type="text" id="zipcode" placeholder="90001" class="form-input w-full" required>
+                                        </div>
+                                        <div>
+                                            <label class="block text-primary font-bold mb-2">Ville</label>
+                                            <input type="text" id="city" placeholder="Los Santos" class="form-input w-full" required>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-primary font-bold mb-2">Etat</label>
+                                        <input type="text" id="country" placeholder="San Andreas" class="form-input w-full" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex gap-4">
+                                <button type="button" onclick="previousStep()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-primary font-bold py-3 px-6 rounded-lg transition-colors">
+                                    <i class="fas fa-arrow-left mr-2"></i> Retour
+                                </button>
+                                <button type="button" onclick="nextStep()" class="flex-1 bg-music-red hover:bg-red-600 text-white font-bold py-3 px-6 rounded-lg transition-colors">
+                                    Continuer <i class="fas fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Step 3: Payment Information -->
+                    <div id="step3" class="bg-white rounded-lg p-8 shadow-md mb-8 hidden">
+                        <h2 class="text-2xl font-bold text-primary mb-6">Paiement par virement bancaire</h2>
+                        
+                        <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-8">
+                            <p class="text-sm text-blue-800">
+                                <i class="fas fa-info-circle mr-2"></i>
+                                Veuillez effectuer un virement bancaire au compte ci-dessous. Votre commande sera confirmée une fois le paiement reçu.
+                            </p>
+                        </div>
+
+                        <form class="space-y-6">
+                            <div class="bg-gray-100 p-6 rounded-lg border-2 border-gray-300 mb-8">
+                                <h3 class="text-lg font-bold text-primary mb-4">Coordonnées bancaires</h3>
+                                
+                                <div class="space-y-3">
+                                    <div>
+                                        <p class="text-gray-600 text-sm">Titulaire du compte</p>
+                                        <p class="font-bold text-primary">N42 Records Store</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-600 text-sm">IBAN</p>
+                                        <p class="font-bold text-primary text-lg" id="iban-display">0300 1268 6</p>
+                                        <button type="button" onclick="copyIBAN()" class="text-vinyl-gold hover:text-yellow-600 text-sm mt-1">
+                                            <i class="fas fa-copy mr-1"></i> Copier
+                                        </button>
+                                    </div>
+                                    <div>
+                                        <p class="text-gray-600 text-sm">Référence de paiement (Libellé)</p>
+                                        <p class="font-bold text-primary" id="payment-ref"></p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-vinyl-gold transition-colors">
+                                    <input type="checkbox" id="confirmPayment" class="w-4 h-4" required>
+                                    <p class="ml-3 text-primary">J'ai effectué le virement et je confirme le numéro de référence ci-dessus</p>
+                                </label>
+                            </div>
+
+                            <div>
+                                <label class="block text-primary font-bold mb-2">Numéro de référence reçu (optionnel)</label>
+                                <input type="text" id="confirmNumber" placeholder="Ex: 12345678" class="form-input w-full">
+                            </div>
+
+                            <div class="flex gap-4">
+                                <button type="button" onclick="previousStep()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-primary font-bold py-3 px-6 rounded-lg transition-colors">
+                                    <i class="fas fa-arrow-left mr-2"></i> Retour
+                                </button>
+                                <button id="confirm-btn" href="order_success.html" type="button" onclick="confirmOrder()" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition-colors">
+                                    <i class="fas fa-check mr-2"></i> Confirmer la commande
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Right: Order Summary -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-lg p-6 shadow-md sticky top-24">
+                        <h2 class="text-2xl font-bold text-primary mb-6">Résumé de commande</h2>
+
+                        <!-- Cart Items -->
+                        <div id="order-items" class="space-y-4 mb-6 max-h-96 overflow-y-auto">
+                            <p class="text-gray-500 text-center py-4">Chargement du panier...</p>
+                        </div>
+
+                        <!-- Totals -->
+                        <div class="border-t pt-6 space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Sous-total</span>
+                                <span class="font-bold text-primary" id="subtotal">$0.00</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600" id="shipping-label">Livraison</span>
+                                <span class="font-bold text-primary" id="shipping-cost">$50.00</span>
+                            </div>
+                            <div class="flex justify-between text-lg font-bold text-primary border-t pt-4 mt-4">
+                                <span>Total</span>
+                                <span id="total">$0.00</span>
+                            </div>
+                        </div>
+
+                        <!-- Continue Shopping Button -->
+                        <button onclick="window.location.href='index.html'" class="w-full mt-6 border-2 border-primary text-primary hover:bg-primary hover:text-white font-bold py-3 px-4 rounded-lg transition-colors">
+                            Continuer vos achats
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-white pt-12 pb-8 mt-16">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <h3 class="text-xl font-space font-bold">
+                            <img src="https://i.imgur.com/l49Wg2q.png" alt="N42 Records Store Logo" class="h-10">
+                        </h3>
+                    </div>
+                    <p class="text-gray-400 mb-4">Là où la musique devient culte à Los Santos. Vinyles, CDs rares et éditions exclusives.</p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Boutique</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Vinyl Records</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">CDs</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Support</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Informations de livraison</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Politique de confidentialité</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8">
+                <p class="text-gray-500 text-sm">&copy; 2026 Underground Music Records. Tous les droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- Panier persistant (localStorage) - GLOBAL AU SITE ---
+        function getCart() {
+            try {
+                localStorage.setItem('_test', '1');
+                localStorage.removeItem('_test');
+                
+                const cart = localStorage.getItem('cartItems');
+                if (!cart) return [];
+                const items = JSON.parse(cart);
+                return Array.isArray(items) ? items : [];
+            } catch (e) { 
+                console.error('localStorage error:', e);
+                return [];
+            }
+        }
+
+        function updateCartCount() {
+            const items = getCart();
+            const total = Array.isArray(items) ? items.reduce((sum, item) => sum + (item.quantity || 1), 0) : 0;
+            const el = document.getElementById('cart-count');
+            if (el) el.textContent = total;
+        }
+
+        function goToCart() {
+            window.location.href = 'index.html';
+        }
+
+        // Display order items
+        function displayOrderItems() {
+            const items = getCart();
+            const container = document.getElementById('order-items');
+
+            if (!items || items.length === 0) {
+                container.innerHTML = '<p class="text-center py-4 text-gray-500">Panier vide</p>';
+                updateTotals();
+                return;
+            }
+
+            let html = '';
+            items.forEach(item => {
+                html += `
+                    <div class="flex justify-between items-start border-b pb-4">
+                        <div>
+                            <p class="font-bold text-primary">${item.title}</p>
+                            <p class="text-sm text-gray-600">${item.artist || ''}</p>
+                            <p class="text-sm text-gray-500">Qty: ${item.quantity || 1}</p>
+                        </div>
+                        <p class="font-bold text-primary">$${(item.price * (item.quantity || 1)).toFixed(2)}</p>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            updateTotals();
+        }
+
+        // Update totals
+        function updateTotals() {
+            const items = getCart();
+            const subtotal = items.reduce((sum, item) => sum + (item.price * (item.quantity || 1)), 0);
+            const deliveryMethod = document.querySelector('input[name="delivery"]:checked').value;
+            const shipping = deliveryMethod === 'pickup' ? 0 : 50;
+            const total = subtotal + shipping;
+
+            document.getElementById('subtotal').textContent = '$' + subtotal.toFixed(2);
+            document.getElementById('shipping-cost').textContent = '$' + shipping.toFixed(2);
+            document.getElementById('total').textContent = '$' + total.toFixed(2);
+        }
+
+        // Delivery method change
+        function updateDeliveryMethod() {
+            const method = document.querySelector('input[name="delivery"]:checked').value;
+            const label = method === 'pickup' ? 'Enlèvement' : 'Livraison';
+            document.getElementById('shipping-label').textContent = label;
+            updateTotals();
+        }
+
+        // Step navigation
+        let currentStep = 1;
+
+        function showStep(step) {
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.add('hidden');
+
+            document.getElementById('step1-indicator').classList.remove('active');
+            document.getElementById('step2-indicator').classList.remove('active');
+            document.getElementById('step3-indicator').classList.remove('active');
+
+            document.getElementById('step' + step).classList.remove('hidden');
+            document.getElementById('step' + step + '-indicator').classList.add('active');
+
+            currentStep = step;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function nextStep() {
+            if (currentStep < 3) {
+                if (currentStep === 2) {
+                    if (!validateStep2()) return;
+                }
+                showStep(currentStep + 1);
+            }
+        }
+
+        function previousStep() {
+            if (currentStep > 1) {
+                showStep(currentStep - 1);
+            }
+        }
+
+        function validateStep2() {
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+
+            if (!firstName || !lastName || !email || !phone) {
+                alert('Veuillez remplir tous les champs obligatoires');
+                return false;
+            }
+
+            const deliveryMethod = document.querySelector('input[name="delivery"]:checked').value;
+            if (deliveryMethod === 'delivery') {
+                const street = document.getElementById('street').value.trim();
+                const zipcode = document.getElementById('zipcode').value.trim();
+                const city = document.getElementById('city').value.trim();
+
+                if (!street || !zipcode || !city) {
+                    alert('Veuillez remplir l\'adresse de livraison');
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        function copyIBAN() {
+            const iban = document.getElementById('iban-display').textContent;
+            navigator.clipboard.writeText(iban).then(() => {
+                alert('IBAN copié dans le presse-papiers!');
+            });
+        }
+
+        // --------- Suppression de l'envoi d'email ---------
+        // Plus d'envoi EmailJS ni mailto, la commande est juste enregistrée localement.
+
+        function buildOrderParams() {
+            const items = getCart();
+            const subtotal = items.reduce((s, it) => s + (it.price * (it.quantity || 1)), 0);
+            const deliveryMethod = document.querySelector('input[name="delivery"]:checked').value;
+            const shipping = deliveryMethod === 'pickup' ? 0 : 50;
+            const total = subtotal + shipping;
+
+            const customer = {
+                firstName: document.getElementById('firstName') ? document.getElementById('firstName').value.trim() : '',
+                lastName: document.getElementById('lastName') ? document.getElementById('lastName').value.trim() : '',
+                email: document.getElementById('email') ? document.getElementById('email').value.trim() : '',
+                phone: document.getElementById('phone') ? document.getElementById('phone').value.trim() : ''
+            };
+
+            const address = {
+                street: document.getElementById('street') ? document.getElementById('street').value.trim() : '',
+                zipcode: document.getElementById('zipcode') ? document.getElementById('zipcode').value.trim() : '',
+                city: document.getElementById('city') ? document.getElementById('city').value.trim() : '',
+                country: document.getElementById('country') ? document.getElementById('country').value.trim() : ''
+            };
+
+            const payment_ref = document.getElementById('payment-ref') ? document.getElementById('payment-ref').textContent : '';
+            const iban = document.getElementById('iban-display') ? document.getElementById('iban-display').textContent : '';
+            const bic = 'SOFRFRPP';
+            const confirmNumber = document.getElementById('confirmNumber') ? document.getElementById('confirmNumber').value.trim() : '';
+
+            const items_text = items.map(it => `${it.title} — ${it.artist || ''} — Qty:${it.quantity||1} — €${(it.price * (it.quantity||1)).toFixed(2)}`).join('\n');
+
+            // Section explicitement destinée à l'équipe boutique: quoi préparer
+            const prepare_lines = items.map(it => `- ${it.title} (${it.artist || 'Artiste inconnu'}) x${it.quantity||1}`);
+
+            const body_lines = [];
+            // En-tête facture avec date et résumé rapide
+            const now = new Date();
+            body_lines.push('FACTURE - N°: ' + payment_ref);
+            body_lines.push('Date: ' + now.toLocaleString('fr-FR'));
+            body_lines.push('Total: €' + total.toFixed(2));
+            body_lines.push('');
+            body_lines.push('À PRÉPARER:');
+            body_lines.push(...prepare_lines);
+            body_lines.push('');
+            // Informations client
+            body_lines.push('Client: ' + (customer.firstName + ' ' + customer.lastName).trim());
+            body_lines.push('Email: ' + customer.email);
+            body_lines.push('Téléphone: ' + customer.phone);
+            body_lines.push('');
+            body_lines.push('Adresse de livraison:');
+            if (deliveryMethod === 'delivery') {
+                body_lines.push(address.street);
+                body_lines.push(address.zipcode + ' ' + address.city);
+                body_lines.push(address.country);
+            } else {
+                body_lines.push('Enlèvement en boutique');
+            }
+            body_lines.push('');
+            body_lines.push('Articles:');
+            body_lines.push(items_text || '— Aucun article —');
+            body_lines.push('');
+            body_lines.push('Sous-total: €' + subtotal.toFixed(2));
+            body_lines.push('Livraison: €' + shipping.toFixed(2));
+            body_lines.push('Total: €' + total.toFixed(2));
+            body_lines.push('');
+            body_lines.push('Moyen de paiement: Virement bancaire');
+            body_lines.push('IBAN: ' + iban);
+            body_lines.push('BIC: ' + bic);
+            body_lines.push('Référence de paiement: ' + payment_ref);
+            if (confirmNumber) body_lines.push('Numéro reçu: ' + confirmNumber);
+
+            const body_text = body_lines.join('\n');
+
+            const customer_address = deliveryMethod === 'delivery'
+                ? [address.street, address.zipcode + ' ' + address.city, address.country].filter(Boolean).join(', ')
+                : 'Enlèvement en boutique';
+            const params = {
+                to_email: 'undergroundmusic.gtawfr@gmail.com',
+                order_id: payment_ref,
+                customer_name: (customer.firstName + ' ' + customer.lastName).trim(),
+                customer_email: customer.email,
+                customer_phone: customer.phone,
+                customer_address: customer_address,
+                delivery_method: deliveryMethod,
+                address_street: address.street,
+                address_zipcode: address.zipcode,
+                address_city: address.city,
+                address_country: address.country,
+                items_text: items_text,
+                subtotal: subtotal.toFixed(2),
+                shipping: shipping.toFixed(2),
+                total: total.toFixed(2),
+                payment_ref: payment_ref,
+                iban: iban,
+                confirm_number: confirmNumber,
+                body_text: body_text
+            };
+
+            // include raw items array for admin use
+            params.items = items;
+
+            return params;
+        }
+
+        // Save order locally so admin panel can access it
+        function saveOrderToLocal(params) {
+            try {
+                const raw = localStorage.getItem('orders');
+                const orders = raw ? JSON.parse(raw) : [];
+                const order = {
+                    order_id: params.order_id || ('CMD-' + Date.now()),
+                    timestamp: Date.now(),
+                    date: new Date().toLocaleString('fr-FR'),
+                    status: 'Nouvelle commande',
+                    customer_name: params.customer_name,
+                    customer_email: params.customer_email,
+                    customer_phone: params.customer_phone,
+                    customer_address: params.customer_address,
+                    delivery_method: params.delivery_method,
+                    address: {
+                        street: params.address_street,
+                        zipcode: params.address_zipcode,
+                        city: params.address_city,
+                        country: params.address_country
+                    },
+                    items: params.items || [],
+                    subtotal: params.subtotal,
+                    shipping: params.shipping,
+                    total: params.total,
+                    payment_ref: params.payment_ref,
+                    iban: params.iban,
+                    bic: params.bic,
+                    raw_text: params.body_text || ''
+                };
+                orders.unshift(order);
+                localStorage.setItem('orders', JSON.stringify(orders));
+                console.log('Order saved locally:', order.order_id);
+            } catch (e) {
+                console.error('Failed to save order locally:', e);
+            }
+        }
+
+
+        function confirmOrder() {
+            try {
+                var params = buildOrderParams ? buildOrderParams() : null;
+                if (params) {
+                    var raw = localStorage.getItem('orders');
+                    var orders = raw ? JSON.parse(raw) : [];
+                    var order = {
+                        order_id: params.order_id || ('CMD-' + Date.now()),
+                        timestamp: Date.now(),
+                        date: new Date().toLocaleString('fr-FR'),
+                        status: 'Nouvelle commande',
+                        customer_name: params.customer_name,
+                        customer_email: params.customer_email,
+                        customer_phone: params.customer_phone,
+                        customer_address: params.customer_address,
+                        delivery_method: params.delivery_method,
+                        address: {
+                            street: params.address_street,
+                            zipcode: params.address_zipcode,
+                            city: params.address_city,
+                            country: params.address_country
+                        },
+                        items: params.items || [],
+                        subtotal: params.subtotal,
+                        shipping: params.shipping,
+                        total: params.total,
+                        payment_ref: params.payment_ref,
+                        iban: params.iban,
+                        bic: params.bic,
+                        raw_text: params.body_text || ''
+                    };
+                    orders.unshift(order);
+                    localStorage.setItem('orders', JSON.stringify(orders));
+                    // Envoi du mail au magasin
+                    sendOrderEmail(params);
+                }
+            } catch (e) {
+                console.error('Erreur sauvegarde commande staff:', e);
+            }
+            // Vider le panier après confirmation
+            localStorage.removeItem('cartItems');
+            window.location.href = 'order_success.html';
+        }
+
+
+        // Fallback : expose confirmOrder dans window pour garantir l'appel depuis le HTML
+        window.confirmOrder = confirmOrder;
+
+        function clearCart() {
+            try {
+                localStorage.removeItem('cartItems');
+                console.log('Panier vidé');
+            } catch (e) {
+                console.error('Erreur suppression panier:', e);
+            }
+        }
+
+        function toggleMobileMenu() {
+            // Placeholder
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCartCount();
+            displayOrderItems();
+            // Génère la référence paiement
+            const ref = 'CMD-' + Date.now();
+            document.getElementById('payment-ref').textContent = ref;
+            // Affichage adresse livraison
+            const addressSection = document.getElementById('address-section');
+            document.querySelectorAll('input[name="delivery"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    addressSection.style.display = this.value === 'delivery' ? 'block' : 'none';
+                });
+            });
+            // Si une commande est en attente (après redirection), on la sauvegarde pour le staff
+            if (sessionStorage.getItem('pendingOrder')) {
+                try {
+                    var params = JSON.parse(sessionStorage.getItem('pendingOrder'));
+                    if (params && typeof saveOrderToLocal === 'function') {
+                        saveOrderToLocal(params);
+                    }
+                    sessionStorage.removeItem('pendingOrder');
+                } catch(e) { sessionStorage.removeItem('pendingOrder'); }
+            }
+        });
+
+        // Sync cart on pageshow
+        window.addEventListener('pageshow', function() {
+            setTimeout(function() {
+                updateCartCount();
+                displayOrderItems();
+            }, 0);
+        });
+
+        // Sync between tabs
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'cartItems') {
+                updateCartCount();
+                displayOrderItems();
+            }
+        });
+    </script>
+</body>
+</html>

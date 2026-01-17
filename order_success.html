@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Commande validée - N°42 Records Store</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: #f3f4f6;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      background: white;
+      border-radius: 1rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      padding: 2.5rem 2rem;
+      max-width: 400px;
+      text-align: center;
+    }
+    .icon {
+      font-size: 3rem;
+      color: #16a34a;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">✅</div>
+    <h1 class="text-2xl font-bold mb-2">Commande validée !</h1>
+    <p class="mb-4">Merci pour votre commande.<br>L'équipe N°42 Records prépare votre colis.</p>
+    <a href="index.html" class="inline-block mt-4 px-6 py-2 bg-black text-white rounded hover:bg-gray-800 transition">Retour à l'accueil</a>
+      <script>
+        // Si une commande est en attente (après redirection), on la sauvegarde pour le staff
+        if (sessionStorage.getItem('pendingOrder')) {
+          try {
+            var params = JSON.parse(sessionStorage.getItem('pendingOrder'));
+            if (params) {
+              var raw = localStorage.getItem('orders');
+              var orders = raw ? JSON.parse(raw) : [];
+              var order = {
+                order_id: params.order_id || ('CMD-' + Date.now()),
+                timestamp: Date.now(),
+                date: new Date().toLocaleString('fr-FR'),
+                status: 'Nouvelle commande',
+                customer_name: params.customer_name,
+                customer_email: params.customer_email,
+                customer_phone: params.customer_phone,
+                customer_address: params.customer_address,
+                delivery_method: params.delivery_method,
+                address: {
+                  street: params.address_street,
+                  zipcode: params.address_zipcode,
+                  city: params.address_city,
+                  country: params.address_country
+                },
+                items: params.items || [],
+                subtotal: params.subtotal,
+                shipping: params.shipping,
+                total: params.total,
+                payment_ref: params.payment_ref,
+                iban: params.iban,
+                bic: params.bic,
+                raw_text: params.body_text || ''
+              };
+              orders.unshift(order);
+              localStorage.setItem('orders', JSON.stringify(orders));
+            }
+            sessionStorage.removeItem('pendingOrder');
+          } catch(e) { sessionStorage.removeItem('pendingOrder'); }
+        }
+      </script>
+  </div>
+</body>
+</html>

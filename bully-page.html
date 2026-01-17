@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N°42 Records Store</title>
+    <meta name="description" content="Online marketplace for vinyl records and CDs. Buy, sell, and discover rare music collections.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Bebas+Neue:wght@400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#000000",
+                        secondary: "#ffffff",
+                        accent: "#d24848",
+                        "vinyl-black": "#121212",
+                        "vinyl-gold": "#d4af37",
+                        "cd-blue": "#3182ce",
+                        "music-red": "#d24848"
+                    },
+                    fontFamily: {
+                        "inter": ["Oswald", "sans-serif"],
+                        "space": ["Bebas Neue", "sans-serif"]
+                    },
+                    spacing: {
+                        "128": "32rem",
+                        "144": "36rem"
+                    },
+                    animation: {
+                        "pulse-slow": "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+                        "spin-slow": "spin 8s linear infinite"
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .vinyl-record {
+            background: radial-gradient(circle at center, #2d3748 0%, #1a202c 70%, #121212 100%);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        .cd-disc {
+            background: radial-gradient(circle at center, #4a5568 0%, #2d3748 70%, #1a202c 100%);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d3748 100%);
+        }
+        .record-spin {
+            animation: spin-slow 8s linear infinite;
+        }
+        .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .hover-lift:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        /* Transition for cart shipping row */
+        #cart-shipping-row {
+            transition: opacity 300ms ease, max-height 300ms ease;
+            overflow: hidden;
+            max-height: 200px;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-black font-inter">
+    <!-- Header & Navigation -->
+    <header class="gradient-bg text-white sticky top-0 z-50 shadow-lg">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between py-4">
+                <!-- Logo -->
+                <div class="flex items-center">
+                                        <a href="index.html">
+                                            <img src="https://i.imgur.com/l49Wg2q.png" alt="N42 Records Store Logo" class="h-16">
+                                        </a>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link text-white hover:text-vinyl-gold transition-colors duration-200 font-medium">Home</a>
+                    <a href="en-savoir-plus.html" class="nav-link text-white hover:text-vinyl-gold transition-colors duration-200 font-medium">En Savoir Plus</a>
+                    <a href="contact.html" class="nav-link text-white hover:text-vinyl-gold transition-colors duration-200 font-medium">Nous Contacter</a> 
+                </nav>
+
+                <!-- User Actions -->
+                <div class="flex items-center space-x-4">
+                    <button class="relative p-2 text-white hover:text-vinyl-gold transition-colors" onclick="toggleCart()">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        <span id="cart-count" class="absolute -top-1 -right-1 bg-music-red text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                    </button>
+                    <button class="p-2 text-white hover:text-vinyl-gold transition-colors" onclick="toggleSearch()">
+                        <i class="fas fa-search text-xl"></i>
+                    </button>
+                    <button class="md:hidden p-2 text-white hover:text-vinyl-gold transition-colors" onclick="toggleMobileMenu()">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <a href="#" class="hidden md:inline-block bg-music-red hover:bg-red-600 text-white px-6 py-2 rounded-full font-medium transition-colors duration-200" onclick="handleNavigation(event, 'login')">Inscris-toi</a>
+                </div>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="md:hidden hidden bg-black bg-opacity-95 py-4 px-4 rounded-lg mt-2">
+                <div class="flex flex-col space-y-4">
+                    <a href="index.html" class="text-white hover:text-vinyl-gold py-2 border-b border-gray-700">Home</a>
+                    <a href="index.html#vinyls" class="text-white hover:text-vinyl-gold py-2 border-b border-gray-700">Vinyls</a>
+                    <a href="index.html#cds" class="text-white hover:text-vinyl-gold py-2 border-b border-gray-700">CDs</a>
+                    <a href="index.html#new-arrivals" class="text-white hover:text-vinyl-gold py-2 border-b border-gray-700">New Arrivals</a>
+                    <a href="index.html#sell" class="text-white hover:text-vinyl-gold py-2 border-b border-gray-700">Sell Your Music</a>
+                    <a href="en-savoir-plus.html" class="text-white hover:text-vinyl-gold py-2">En Savoir Plus</a>
+                </div>
+            </div>
+
+            <!-- Search Bar -->
+            <div id="search-bar" class="hidden mt-4 pb-4">
+                <div class="relative">
+                    <input type="text" placeholder="Search for artists, albums, genres..." class="w-full bg-gray-800 text-white placeholder-gray-400 rounded-full py-3 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-vinyl-gold">
+                    <i class="fas fa-search absolute left-4 top-3.5 text-gray-400"></i>
+                    <button class="absolute right-3 top-2.5 bg-music-red hover:bg-red-600 text-white px-4 py-1.5 rounded-full text-sm transition-colors">Search</button>
+                </div>
+                <div class="mt-3 flex flex-wrap gap-2">
+                    <span class="text-xs text-gray-400">Popular:</span>
+                    <button class="text-xs bg-gray-700 hover:bg-gray-600 text-gray-300 px-3 py-1 rounded-full transition-colors" onclick="searchByTag('rock')">Rock</button>
+                    <button class="text-xs bg-gray-700 hover:bg-gray-600 text-gray-300 px-3 py-1 rounded-full transition-colors" onclick="searchByTag('jazz')">Jazz</button>
+                    <button class="text-xs bg-gray-700 hover:bg-gray-600 text-gray-300 px-3 py-1 rounded-full transition-colors" onclick="searchByTag('classical')">Classical</button>
+                    <button class="text-xs bg-gray-700 hover:bg-gray-600 text-gray-300 px-3 py-1 rounded-full transition-colors" onclick="searchByTag('hip-hop')">Hip Hop</button>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- Hero artiste -->
+    <div class="relative w-full mt-8 rounded-none overflow-hidden shadow-lg">
+      <img src="https://i.imgur.com/InDXBY5.jpeg" alt="Nom de l'artiste" class="w-full h-80 object-cover">
+      <div class="absolute inset-0 bg-black bg-opacity-40 flex items-end">
+        <h1 class="w-full text-center text-4xl md:text-5xl font-space font-bold text-white py-6 bg-gradient-to-t from-black/80 to-transparent">STAN</h1>
+      </div>
+    </div>
+    <!-- Bio -->
+    <section class="max-w-2xl mx-auto mt-8 text-center">
+      <p class="text-lg text-gray-200 mb-6">Petite biographie ou présentation de l'artiste. Ajoute ici quelques lignes pour donner du contexte, l'ambiance ou l'histoire.</p>
+    </section>
+        <!-- Grille boutique discographie -->
+        <section class="w-full mt-12">
+            <div class="rounded-none bg-gradient-to-br from-vinyl-gold/30 via-vinyl-gold/10 to-black/80 p-8 shadow-2xl w-full">
+                <h2 class="text-2xl font-space font-bold text-white mb-10 text-center">Discographie</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+                    <!-- Carte album -->
+                    <div class="bg-black bg-opacity-70 rounded-xl p-5 flex flex-col items-center shadow-lg hover:bg-opacity-90 transition">
+                        <img src="https://i.imgur.com/R5BaFuZ.png" alt="Album" class="w-90 h-90 object-cover rounded mb-4">
+                        <div class="w-full flex flex-col items-center mb-2">
+                            <span class="text-lg font-medium text-white font-space">Double Face | Edition Exclusive</span>
+                            <span class="text-music-red">2026</span>
+                        </div>
+                        <div class="w-full flex flex-col items-center mb-4">
+                            <span class="text-white font-bold text-xl">$&nbsp;300.00</span>
+                        </div>
+                        <button class="bg-vinyl-gold hover:bg-yellow-400 text-black font-bold px-6 py-2 rounded-full transition-colors w-full" onclick="addToCartArtist({ id: 1001, title: 'Double Face | Edition Exclusive', artist: 'STAN', price: 300.00, image: 'https://i.imgur.com/R5BaFuZ.png', year: 2026 })">Ajouter au panier</button>
+                    </div>
+<!-- ...existing code... -->
+                    </section>
+                    <script>
+                    // --- Panier persistant (localStorage) + modèle page d'accueil ---
+                    function getCart() {
+                        try {
+                            const items = JSON.parse(localStorage.getItem('cartItems'));
+                            return Array.isArray(items) ? items : [];
+                        } catch (e) { return []; }
+                    }
+                    function setCart(items) {
+                        localStorage.setItem('cartItems', JSON.stringify(items));
+                    }
+                    function updateCartCount() {
+                        const items = getCart();
+                        const total = Array.isArray(items) ? items.reduce((sum, item) => sum + (item.quantity || 1), 0) : 0;
+                        const el = document.getElementById('cart-count');
+                        if (el) el.textContent = total;
+                    }
+                    function updateCartDisplay() {
+                        const items = getCart();
+                        const cartItemsContainer = document.getElementById('cart-items');
+                        const subtotalElement = document.getElementById('cart-subtotal');
+                        const totalElement = document.getElementById('cart-total');
+                        const shippingElement = document.getElementById('cart-shipping');
+                        if (!cartItemsContainer) return;
+                        if (!Array.isArray(items) || items.length === 0) {
+                            cartItemsContainer.innerHTML = `<div class='text-center py-8'><i class='fas fa-shopping-cart text-4xl text-gray-300 mb-4'></i><p class='text-gray-500'>Ton panier est vide</p></div>`;
+                            if (subtotalElement) subtotalElement.textContent = "$0.00";
+                            if (totalElement) totalElement.textContent = "$0.00";
+                            if (shippingElement) shippingElement.textContent = "$0.00";
+                            return;
+                        }
+                        cartItemsContainer.innerHTML = items.map(item => generateCartItemArtist(item)).join("");
+                        const subtotal = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                        const shipping = items.length > 0 ? 50.00 : 0;
+                        const total = subtotal + shipping;
+                        if (shippingElement) shippingElement.textContent = `$${shipping.toFixed(2)}`;
+                        if (subtotalElement) subtotalElement.textContent = `$${subtotal.toFixed(2)}`;
+                        if (totalElement) totalElement.textContent = `$${total.toFixed(2)}`;
+                    }
+                    function addToCartArtist(product) {
+                        let items = getCart();
+                        if (!Array.isArray(items)) items = [];
+                        const idx = items.findIndex(i => i.id === product.id);
+                        if (idx > -1) {
+                            items[idx].quantity = (items[idx].quantity || 1) + 1;
+                        } else {
+                            items.push({ ...product, quantity: 1 });
+                        }
+                        setCart(items);
+                        updateCartCount();
+                        alert(product.title + ' ajouté au panier !');
+                    }
+                    function removeFromCartArtist(itemId) {
+                        let items = getCart();
+                        if (!Array.isArray(items)) items = [];
+                        const index = items.findIndex(item => item.id === itemId);
+                        if (index > -1) {
+                            items.splice(index, 1);
+                            setCart(items);
+                            updateCartDisplay();
+                            updateCartCount();
+                        }
+                    }
+                    function updateQuantityArtist(itemId, change) {
+                        let items = getCart();
+                        if (!Array.isArray(items)) items = [];
+                        const item = items.find(item => item.id === itemId);
+                        if (item) {
+                            item.quantity += change;
+                            if (item.quantity < 1) {
+                                removeFromCartArtist(itemId);
+                            } else {
+                                setCart(items);
+                                updateCartDisplay();
+                                updateCartCount();
+                            }
+                        }
+                    }
+                    function generateCartItemArtist(item) {
+                        return `
+                            <div class="flex items-center space-x-4 p-3 bg-gray-50 rounded-lg">
+                                <img src="${item.image}" alt="${item.title}" class="w-16 h-16 object-cover rounded" loading="lazy">
+                                <div class="flex-grow">
+                                    <h4 class="font-medium text-primary">${item.title}</h4>
+                                    <p class="text-sm text-gray-600">${item.artist}</p>
+                                    <div class="flex items-center justify-between mt-1">
+                                        <div class="flex items-center space-x-2">
+                                            <button class="w-6 h-6 flex items-center justify-center border rounded" onclick="updateQuantityArtist(${item.id}, -1)"><i class="fas fa-minus text-xs"></i></button>
+                                            <span class="font-medium">${item.quantity}</span>
+                                            <button class="w-6 h-6 flex items-center justify-center border rounded" onclick="updateQuantityArtist(${item.id}, 1)"><i class="fas fa-plus text-xs"></i></button>
+                                        </div>
+                                        <span class="font-bold">$${(item.price * item.quantity).toFixed(2)}</span>
+                                    </div>
+                                </div>
+                                <button class="text-gray-400 hover:text-red-500" onclick="removeFromCartArtist(${item.id})"><i class="fas fa-times"></i></button>
+                            </div>
+                        `;
+                    }
+                    function toggleCart() {
+                        const modal = document.getElementById('cart-modal');
+                        if (!modal) return;
+                        modal.classList.toggle('hidden');
+                        if (!modal.classList.contains('hidden')) {
+                            updateCartDisplay();
+                        }
+                    }
+                    document.addEventListener('DOMContentLoaded', function() {
+                        updateCartCount();
+                    });
+                    </script>
+                    </div>
+                    <!-- Duplique ce bloc pour d'autres albums -->
+                </div>
+            </div>
+                </section>
+    <!-- Modal Panier -->
+    <div id="cart-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-xl shadow-lg w-full max-w-md p-6 relative">
+            <button onclick="toggleCart()" class="absolute top-2 right-2 text-gray-500 hover:text-black text-2xl">&times;</button>
+            <h3 class="text-2xl font-bold text-primary mb-4">Ton Panier</h3>
+            <div id="cart-items" class="space-y-4 mb-6"></div>
+            <div class="flex justify-between mb-2">
+                <span>Sous-total :</span>
+                <span class="font-bold" id="cart-subtotal">$0.00</span>
+            </div>
+            <div class="flex justify-between mb-2">
+                <span>Livraison :</span>
+                <span id="cart-shipping" class="font-bold">$0.00</span>
+            </div>
+            <div class="flex justify-between text-lg font-bold mb-4">
+                <span>Total :</span>
+                <span id="cart-total">$0.00</span>
+            </div>
+            <button class="w-full border border-gray-300 text-primary py-3 rounded-lg font-medium mt-2 hover:bg-gray-50 transition-colors" onclick="toggleCart()">Fermer</button>
+        </div>
+    </div>
+    </main>
+     <!-- Footer -->
+<footer class="bg-primary text-white pt-12 pb-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <h3 class="text-xl font-space font-bold">
+                            <img src="https://i.imgur.com/l49Wg2q.png" alt="N42 Records Store Logo" class="h-10">
+                        </h3>
+                    </div>
+                    <p class="text-gray-400 mb-4">Là où la musique devient culte à Los Santos. Vinyles, CDs rares et éditions exclusives.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-pinterest"></i>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Boutique</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" onclick="handleNavigation(event, 'vinyls')">Vinyl Records</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" onclick="handleNavigation(event, 'cds')">CDs</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Support</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" onclick="handleNavigation(event, 'contact')">Informations de livraison</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" onclick="handleNavigation(event, 'shipping-info')">Politique de confidentialité</a></li>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <p class="text-gray-500 text-sm mb-4 md:mb-0">&copy; 2026 Underground Music Records. Tous les droits réservés. </p>
+                    <div class="flex space-x-6">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

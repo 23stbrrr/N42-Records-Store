@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <base target="_self">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nous Contacter — N°42 Records Store</title>
+    <meta name="description" content="Contactez N°42 Records pour commandes et collaborations">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Bebas+Neue:wght@400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#000000",
+                        secondary: "#ffffff",
+                        accent: "#d24848",
+                        "vinyl-black": "#121212",
+                        "vinyl-gold": "#d4af37",
+                        "cd-blue": "#3182ce",
+                        "music-red": "#d24848"
+                    },
+                    fontFamily: {
+                        "inter": ["Oswald", "sans-serif"],
+                        "space": ["Bebas Neue", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .vinyl-record { background: radial-gradient(circle at center, #2d3748 0%, #1a202c 70%, #121212 100%); box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        .cd-disc { background: radial-gradient(circle at center, #4a5568 0%, #2d3748 70%, #1a202c 100%); box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+        .gradient-bg { background: linear-gradient(135deg, #1a1a1a 0%, #2d3748 100%); }
+        .record-spin { animation: spin-slow 8s linear infinite; }
+        .hover-lift { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .hover-lift:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.15); }
+
+        /* Contact page overrides */
+        :root{--bg:#0f0f0f;--card:#111;--accent:#e63946;--muted:#bdbdbd}
+        body{font-family:Inter,system-ui,Segoe UI,Arial;line-height:1.5;margin:0;background:var(--bg);color:#fff}
+        .site-container{max-width:1100px;margin:40px auto;padding:24px}
+        .card{background:#000;border:1px solid #111;padding:28px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,0.6)}
+        h1{margin:0 0 8px;font-size:28px}
+        p.lead{color:var(--muted);margin-top:0}
+        form.grid-contact{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+        label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+        input[type=text],input[type=email],textarea,select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:#fff}
+        textarea{grid-column:1/ -1;min-height:140px;resize:vertical}
+        .full{grid-column:1/ -1}
+        button.cta{background:var(--accent);color:#fff;padding:12px 16px;border:0;border-radius:8px;cursor:pointer;font-weight:600}
+        .help{font-size:13px;color:var(--muted);margin-top:10px}
+        @media(max-width:640px){form.grid-contact{grid-template-columns:1fr}}
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50 font-inter">
+    <!-- Header & Navigation (copié du site principal) -->
+    <header class="gradient-bg text-white sticky top-0 z-50 shadow-lg">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between py-4">
+                <div class="flex items-center">
+                    <a href="index.html">
+                        <img src="https://i.imgur.com/l49Wg2q.png" alt="N42 Records Store Logo" class="h-16 hover:opacity-80 transition-opacity cursor-pointer">
+                    </a>
+                </div>
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link text-white hover:text-vinyl-gold transition-colors duration-200 font-medium">Home</a>
+                    <a href="en-savoir-plus.html" class="nav-link text-white hover:text-vinyl-gold transition-colors duration-200 font-medium">En Savoir Plus</a>
+                    <a href="contact.html" class="nav-link text-white hover:text-vinyl-gold transition-colors duration-200 font-medium">Nous Contacter</a>
+                </nav>
+                <div class="flex items-center space-x-4">
+                    <button class="relative p-2 text-white hover:text-vinyl-gold transition-colors" onclick="toggleCart()">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        <span id="cart-count" class="absolute -top-1 -right-1 bg-music-red text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                    </button>
+                    <button class="p-2 text-white hover:text-vinyl-gold transition-colors" onclick="toggleSearch()">
+                        <i class="fas fa-search text-xl"></i>
+                    </button>
+                    <button class="md:hidden p-2 text-white hover:text-vinyl-gold transition-colors" onclick="toggleMobileMenu()">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <a href="#" class="hidden md:inline-block bg-music-red hover:bg-red-600 text-white px-6 py-2 rounded-full font-medium transition-colors duration-200" onclick="handleNavigation(event, 'login')">Inscris-toi</a>
+                </div>
+            </div>
+            <div id="mobile-menu" class="md:hidden hidden bg-black bg-opacity-95 py-4 px-4 rounded-lg mt-2">
+                <div class="flex flex-col space-y-4">
+                    <a href="#" class="text-white hover:text-vinyl-gold py-2 border-b border-gray-700" onclick="handleNavigation(event, 'home')">Home</a>
+                    <a href="#" class="text-white hover:text-vinyl-gold py-2 border-b border-gray-700" onclick="handleNavigation(event, 'vinyls')">Vinyles</a>
+                    <a href="#" class="text-white hover:text-vinyl-gold py-2 border-b border-gray-700" onclick="handleNavigation(event, 'cds')">CDs</a>
+                    <a href="#" class="text-white hover:text-vinyl-gold py-2" onclick="handleNavigation(event, 'login')">Inscris-toi</a>
+                </div>
+            </div>
+            <div id="search-bar" class="hidden mt-4 pb-4">
+                <div class="relative">
+                    <input type="text" placeholder="Rechercher des artistes, des albums, des genres..." class="w-full bg-gray-800 text-white placeholder-gray-400 rounded-full py-3 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-vinyl-gold">
+                    <i class="fas fa-search absolute left-4 top-3.5 text-gray-400"></i>
+                    <button class="absolute right-3 top-2.5 bg-music-red hover:bg-red-600 text-white px-4 py-1.5 rounded-full text-sm transition-colors">Rechercher</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Contact Content -->
+    <main class="container mx-auto px-4 py-8">
+      <div class="site-container">
+        <div class="card">
+          <h1>Nous Contacter</h1>
+
+          <form id="contactForm" class="grid-contact" action="#" method="post" onsubmit="return handleSubmit(event)">
+            <div>
+              <label for="name">Nom</label>
+              <input type="text" id="name" name="name" placeholder="Votre nom" required>
+            </div>
+            <div>
+              <label for="email">Email ((Discord))</label>
+              <input type="email" id="email" name="email" placeholder="votre@example.com" required>
+            </div>
+            <div class="full">
+              <label for="subject">Sujet</label>
+              <input type="text" id="subject" name="subject" placeholder="Sujet du message" required>
+            </div>
+            <div class="full">
+              <label for="message">Message</label>
+              <textarea id="message" name="message" placeholder="Écrivez votre message ici..." required></textarea>
+            </div>
+            <div class="full" style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+              <div class="help">Nous répondrons sous 48 heures.</div>
+              <button type="submit" class="cta">Envoyer</button>
+            </div>
+          </form>
+          <div id="notice" style="margin-top:14px;color:var(--muted)"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer (copié du site principal) -->
+    <footer class="bg-primary text-white pt-12 pb-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <h3 class="text-xl font-space font-bold">
+                            <img src="https://i.imgur.com/l49Wg2q.png" alt="N42 Records Store Logo" class="h-10">
+                        </h3>
+                    </div>
+                    <p class="text-gray-400 mb-4">Là où la musique devient culte à Los Santos. Vinyles, CDs rares et éditions exclusives.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-pinterest"></i>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Boutique</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" onclick="handleNavigation(event, 'vinyls')">Vinyl Records</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" onclick="handleNavigation(event, 'cds')">CDs</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Support</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" onclick="handleNavigation(event, 'shipping-info')">Informations de livraison</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" onclick="handleNavigation(event, 'shipping-info')">Politique de confidentialité</a></li>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <p class="text-gray-500 text-sm mb-4 md:mb-0">&copy; 2026 Underground Music Records. Tous les droits réservés. </p>
+                    <div class="flex space-x-6">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Small JS helpers + contact handler -->
+    <script>
+      function handleSubmit(e){
+        e.preventDefault();
+        const form = document.getElementById('contactForm');
+        const data = new FormData(form);
+        document.getElementById('notice').textContent = 'Message prêt à être envoyé. Configurez l\'action du formulaire pour l\'envoyer (Formspree, backend, etc.).';
+        form.reset();
+        return false;
+      }
+      function handleNavigation(e, page){ if(e) e.preventDefault(); window.location.href = page + '.html'; }
+      function toggleCart(){ const el = document.getElementById('cart-modal'); if(el) el.classList.toggle('hidden'); }
+      function toggleSearch(){ const sb = document.getElementById('search-bar'); if(sb) sb.classList.toggle('hidden'); }
+      function toggleMobileMenu(){ const m = document.getElementById('mobile-menu'); if(m) m.classList.toggle('hidden'); }
+    </script>
+</body>
+</html>

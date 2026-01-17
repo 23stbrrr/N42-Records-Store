@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N°42 Records Store</title>
+    <meta name="description" content="Online marketplace for vinyl records and CDs. Buy, sell, and discover rare music collections.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Bebas+Neue:wght@400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#000000",
+                        secondary: "#ffffff",
+                        accent: "#d24848",
+                        "vinyl-black": "#121212",
+                        "vinyl-gold": "#d4af37",
+                        "cd-blue": "#3182ce",
+                        "music-red": "#d24848"
+                    },
+                    fontFamily: {
+                        "inter": ["Oswald", "sans-serif"],
+                        "space": ["Bebas Neue", "sans-serif"]
+                    },
+                    spacing: {
+                        "128": "32rem",
+                        "144": "36rem"
+                    },
+                    animation: {
+                        "pulse-slow": "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+                        "spin-slow": "spin 8s linear infinite"
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .vinyl-record {
+            background: radial-gradient(circle at center, #2d3748 0%, #1a202c 70%, #121212 100%);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        .cd-disc {
+            background: radial-gradient(circle at center, #4a5568 0%, #2d3748 70%, #1a202c 100%);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d3748 100%);
+        }
+        .record-spin {
+            animation: spin-slow 8s linear infinite;
+        }
+        .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .hover-lift:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        /* Transition for cart shipping row */
+        #cart-shipping-row {
+            transition: opacity 300ms ease, max-height 300ms ease;
+            overflow: hidden;
+            max-height: 200px;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50 font-inter">
+    <!-- Header & Navigation -->
+    <header class="gradient-bg text-white sticky top-0 z-50 shadow-lg">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between py-4">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <img src="https://i.imgur.com/l49Wg2q.png" alt="N42 Records Store Logo" class="h-16">
+                </div>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link text-white hover:text-vinyl-gold transition-colors duration-200 font-medium" onclick="handleNavigation(event, 'home')">Home</a>
+                    <a href="en-savoir-plus.html" class="nav-link text-white hover:text-vinyl-gold transition-colors duration-200 font-medium">En Savoir Plus</a>
+                    <a href="contact.html" class="nav-link text-white hover:text-vinyl-gold transition-colors duration-200 font-medium">Nous Contacter</a>
+                </nav>
+
+                <!-- User Actions -->
+                <div class="flex items-center space-x-4">
+                    <button class="relative p-2 text-white hover:text-vinyl-gold transition-colors" onclick="toggleCart()">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        <span id="cart-count" class="absolute -top-1 -right-1 bg-music-red text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                    </button>
+                    <button class="p-2 text-white hover:text-vinyl-gold transition-colors" onclick="toggleSearch()">
+                        <i class="fas fa-search text-xl"></i>
+                    </button>
+                    <button class="md:hidden p-2 text-white hover:text-vinyl-gold transition-colors" onclick="toggleMobileMenu()">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <a href="#" class="hidden md:inline-block bg-music-red hover:bg-red-600 text-white px-6 py-2 rounded-full font-medium transition-colors duration-200" onclick="handleNavigation(event, 'login')">Inscris-toi</a>
+                </div>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="md:hidden hidden bg-black bg-opacity-95 py-4 px-4 rounded-lg mt-2">
+                <div class="flex flex-col space-y-4">
+                    <a href="#" class="text-white hover:text-vinyl-gold py-2 border-b border-gray-700" onclick="handleNavigation(event, 'home')">Home</a>
+                    <a href="#" class="text-white hover:text-vinyl-gold py-2 border-b border-gray-700" onclick="handleNavigation(event, 'vinyls')">Vinyles</a>
+                    <a href="#" class="text-white hover:text-vinyl-gold py-2 border-b border-gray-700" onclick="handleNavigation(event, 'cds')">CDs</a>
+                    <a href="#" class="text-white hover:text-vinyl-gold py-2" onclick="handleNavigation(event, 'login')">Inscris-toi</a>
+                </div>
+            </div>
+
+            <!-- Search Bar -->
+            <div id="search-bar" class="hidden mt-4 pb-4">
+                <div class="relative">
+                    <input type="text" placeholder="Rechercher des artistes, des albums, des genres..." class="w-full bg-gray-800 text-white placeholder-gray-400 rounded-full py-3 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-vinyl-gold">
+                    <i class="fas fa-search absolute left-4 top-3.5 text-gray-400"></i>
+                    <button class="absolute right-3 top-2.5 bg-music-red hover:bg-red-600 text-white px-4 py-1.5 rounded-full text-sm transition-colors">Rechercher</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+            <!-- Hero Section (full-width background, content aligned to container) -->
+            <section class="mb-16">
+                <div class="-mx-4 sm:-mx-6 lg:-mx-8">
+                    <div class="gradient-bg rounded-2xl p-8 md:p-12 text-white overflow-hidden relative">
+                        <div class="container mx-auto px-4">
+                            <div class="absolute right-8 top-8 opacity-10">
+                                <i class="fas fa-compact-disc text-9xl record-spin"></i>
+                            </div>
+                            <div class="relative z-10 max-w-2xl">
+                                <h2 class="text-4xl md:text-5xl font-space font-bold mb-4">Découvrez des collections musicales exclusives</h2>
+                                <p class="text-xl text-gray-300 mb-8">L'Ultime marché des amateurs de vinyles et CDs. Trouvez des éditions rares, sorties limitées, et des classiques de tous les genres.</p>
+                                <div class="flex flex-col sm:flex-row gap-4">
+                                    <button class="bg-music-red hover:bg-red-600 text-white px-8 py-3 rounded-full font-medium text-lg transition-colors duration-200 flex items-center justify-center" onclick="handleNavigation(event, 'explore')">
+                                        <i class="fas fa-record-vinyl mr-2"></i>
+                                        Explorer Les Vinyles
+                                    </button>
+                                    <button class="bg-cd-blue hover:bg-blue-600 text-white px-8 py-3 rounded-full font-medium text-lg transition-colors duration-200 flex items-center justify-center" onclick="handleNavigation(event, 'explore-cds')">
+                                        <i class="fas fa-compact-disc mr-2"></i>
+                                        Explorer Les CDs
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+                                        <div class="container mx-auto px-4 pb-16">
+                                              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 justify-center">
+                                                <!-- Premier artiste exemple -->
+                                                <a href="stan-page.html" aria-label="Voir la page de l'artiste" class="group block">
+                                                    <div class="relative overflow-hidden shadow-lg" style="aspect-ratio:1/1; max-width:400px; margin:auto;">
+                                                        <img src="https://i.imgur.com/NCkBzNF.png" alt="Nom de l'artiste" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                                        <div class="absolute inset-0 bg-black bg-opacity-40 flex items-end">
+                                                            <span class="w-full text-center text-white font-space text-2xl font-medium py-4 bg-gradient-to-t from-black/80 to-transparent">STAN</span>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                                 <a href="nia-page.html" aria-label="Voir la page de l'artiste" class="group block">
+                                                    <div class="relative overflow-hidden shadow-lg" style="aspect-ratio:1/1; max-width:400px; margin:auto;">
+                                                        <img src="https://i.imgur.com/H5YmIAs.png" alt="Nom de l'artiste" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                                        <div class="absolute inset-0 bg-black bg-opacity-40 flex items-end">
+                                                            <span class="w-full text-center text-white font-space text-2xl font-medium py-4 bg-gradient-to-t from-black/80 to-transparent">NIA</span>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                                 <a href="labruja-page.html" aria-label="Voir la page de l'artiste" class="group block">
+                                                    <div class="relative overflow-hidden shadow-lg" style="aspect-ratio:1/1; max-width:400px; margin:auto;">
+                                                        <img src="https://i.imgur.com/wYGeC1B.png" alt="Nom de l'artiste" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                                        <div class="absolute inset-0 bg-black bg-opacity-40 flex items-end">
+                                                            <span class="w-full text-center text-white font-space text-2xl font-medium py-4 bg-gradient-to-t from-black/80 to-transparent">LA BRUJA AZUL</span>
+                                                        </div>
+                                                    </div>
+                                                    <a href="hkuno-page.html" aria-label="Voir la page de l'artiste" class="group block">
+                                                    <div class="relative overflow-hidden shadow-lg" style="aspect-ratio:1/1; max-width:400px; margin:auto;">
+                                                        <img src="https://i.imgur.com/EDGtRWg.png" alt="Nom de l'artiste" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                                        <div class="absolute inset-0 bg-black bg-opacity-40 flex items-end">
+                                                            <span class="w-full text-center text-white font-space text-2xl font-medium py-4 bg-gradient-to-t from-black/80 to-transparent">HK UNO</span>
+                                                        </div>
+                                                    </div>
+                                                   </a> 
+                                                    <a href="bully-page.html" aria-label="Voir la page de l'artiste" class="group block">
+                                                    <div class="relative overflow-hidden shadow-lg" style="aspect-ratio:1/1; max-width:400px; margin:auto;">
+                                                        <img src="https://i.imgur.com/xc4sjBe.png" alt="Nom de l'artiste" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                                        <div class="absolute inset-0 bg-black bg-opacity-40 flex items-end">
+                                                            <span class="w-full text-center text-white font-space text-2xl font-medium py-4 bg-gradient-to-t from-black/80 to-transparent">BULLY</span>
+                                                        </div>
+                                                    </div>
+                                                    <a href="buddha-page.html" aria-label="Voir la page de l'artiste" class="group block">
+                                                    <div class="relative overflow-hidden shadow-lg" style="aspect-ratio:1/1; max-width:400px; margin:auto;">
+                                                        <img src="https://i.imgur.com/yJnKG3c.png" alt="Nom de l'artiste" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                                        <div class="absolute inset-0 bg-black bg-opacity-40 flex items-end">
+                                                            <span class="w-full text-center text-white font-space text-2xl font-medium py-4 bg-gradient-to-t from-black/80 to-transparent">BUDDHA3K</span>
+                                                        </div>
+                                                    </div>
+                                                    <a href="stan-page.html" aria-label="Voir la page de l'artiste" class="group block">
+                                                    <div class="relative overflow-hidden shadow-lg" style="aspect-ratio:1/1; max-width:400px; margin:auto;">
+                                                        <img src="https://i.imgur.com/NCkBzNF.png" alt="Nom de l'artiste" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                                        <div class="absolute inset-0 bg-black bg-opacity-40 flex items-end">
+                                                            <span class="w-full text-center text-white font-space text-2xl font-medium py-4 bg-gradient-to-t from-black/80 to-transparent">STAN</span>
+                                                        </div>
+                                                    </div>
+                                                    <a href="stan-page.html" aria-label="Voir la page de l'artiste" class="group block">
+                                                    <div class="relative overflow-hidden shadow-lg" style="aspect-ratio:1/1; max-width:400px; margin:auto;">
+                                                        <img src="https://i.imgur.com/NCkBzNF.png" alt="Nom de l'artiste" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                                        <div class="absolute inset-0 bg-black bg-opacity-40 flex items-end">
+                                                            <span class="w-full text-center text-white font-space text-2xl font-medium py-4 bg-gradient-to-t from-black/80 to-transparent">STAN</span>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                        </div>
+
+        <!-- Sony Archive Presentation (full-width background) -->
+        <section id="sony-archive" class="mb-16 pb-8">
+            <div class="-mx-4 sm:-mx-6 lg:-mx-8">
+                <div class="bg-cover bg-center rounded-2xl overflow-hidden" style="background-image: url('https://i.imgur.com/BlekEdF.png'); min-height: 240px;">
+                    <div class="bg-black bg-opacity-50 w-full h-full">
+                        <div class="container mx-auto px-4 py-20 text-white">
+                            <h2 class="text-3xl md:text-4xl font-space font-bold mb-4">Catalogue historique de Sony Music</h2>
+                            <p class="text-lg text-gray-200 max-w-3xl mb-6">Découvrez notre sélection d'archives Sony : éditions originales, remasters et pépites rares issus du catalogue historique.</p>
+                            <div>
+                                <a href="catalogue-sony.html" class="inline-block bg-music-red hover:bg-red-600 text-white px-6 py-3 rounded-full font-medium">Voir le catalogue Sony</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        </style>
+
+        <!-- Featured Products -->
+        <section class="mb-16">
+            <div class="flex justify-between items-center mb-8">
+                <a href="#" class="text-music-red hover:text-red-600 font-medium flex items-center" onclick="handleNavigation(event, 'all-featured')">
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Product Cards will be generated by JavaScript -->
+            </div>
+        </section>
+
+
+                <!-- New Arrival Cards will be generated by JavaScript -->
+            </div>
+        </section>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Newsletter -->
+        <section class="mb-16">
+            <div class="bg-gray-100 rounded-2xl p-8 text-center">
+                <h2 class="text-3xl font-space font-bold text-primary mb-4">Restez à jour !</h2>
+                <p class="text-gray-600 mb-6 max-w-2xl mx-auto">Abonnez-vous à notre newsletter et soyez le premier informé des nouveautés, des trésors rares et des offres exclusives.</p>
+                <div class="max-w-md mx-auto">
+                    <div class="flex">
+                        <input type="email" placeholder="Ton adresse-mail" class="flex-grow bg-white border border-gray-300 rounded-l-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-music-red">
+                        <button class="bg-music-red hover:bg-red-600 text-white px-6 py-3 rounded-r-lg font-medium transition-colors">
+                            S'abonner
+                        </button>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-3">En vous abonnant, vous acceptez notre Politique de Confidentialité</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-white pt-12 pb-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <h3 class="text-xl font-space font-bold">
+                            <img src="https://i.imgur.com/l49Wg2q.png" alt="N42 Records Store Logo" class="h-10">
+                        </h3>
+                    </div>
+                    <p class="text-gray-400 mb-4">Là où la musique devient culte à Los Santos. Vinyles, CDs rares et éditions exclusives.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-pinterest"></i>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Boutique</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" onclick="handleNavigation(event, 'vinyls')">Vinyl Records</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" onclick="handleNavigation(event, 'cds')">CDs</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Support</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" onclick="handleNavigation(event, 'shipping-info')">Informations de livraison</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" onclick="handleNavigation(event, 'shipping-info')">Politique de confidentialité</a></li>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <p class="text-gray-500 text-sm mb-4 md:mb-0">&copy; 2026 Underground Music Records. Tous les droits réservés. </p>
+                    <div class="flex space-x-6">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Shopping Cart Modal -->
+    <div id="cart-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="absolute right-0 top-0 h-full w-full md:w-96 bg-white shadow-xl">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-primary">Ton Panier</h3>
+                    <button onclick="toggleCart()" class="text-gray-500 hover:text-primary">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                <div id="cart-items" class="space-y-4 mb-6">
+                    <!-- Cart items will be populated by JavaScript -->
+                </div>
+                <div class="border-t pt-4">
+                    <div class="flex justify-between mb-2">
+                        <span class="text-gray-600">Sous-total</span>
+                        <span class="font-bold" id="cart-subtotal">$0.00</span>
+                    </div>
+                    <div id="cart-shipping-row" class="flex justify-between mb-2">
+                        <span class="text-gray-600">Frais de livraison</span>
+                        <span id="cart-shipping" class="font-bold">$49.99</span>
+                    </div>
+                    <div class="flex justify-between text-lg font-bold mb-6">
+                        <span>Total</span>
+                        <span id="cart-total">$0.00</span>
+                    </div>
+                    <button class="w-full bg-music-red hover:bg-red-600 text-white py-3 rounded-lg font-bold transition-colors" onclick="handleNavigation(event, 'checkout')">
+                        Procéder au paiement
+                    </button>
+                    <button class="w-full border border-gray-300 text-primary py-3 rounded-lg font-medium mt-2 hover:bg-gray-50 transition-colors" onclick="toggleCart()">
+                        Continuer vos achats
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+                // --- Panier persistant (localStorage) - GLOBAL AU SITE ---
+                function getCart() {
+                    try {
+                        // Vérifier que localStorage fonctionne
+                        localStorage.setItem('_test', '1');
+                        localStorage.removeItem('_test');
+                        
+                        const cart = localStorage.getItem('cartItems');
+                        if (!cart) return [];
+                        const items = JSON.parse(cart);
+                        return Array.isArray(items) ? items : [];
+                    } catch (e) { 
+                        console.error('localStorage error:', e);
+                        return [];
+                    }
+                }
+                function setCart(items) {
+                    try {
+                        // Vérifier que localStorage fonctionne
+                        localStorage.setItem('_test', '1');
+                        localStorage.removeItem('_test');
+                        
+                        // Sauvegarder le panier
+                        localStorage.setItem('cartItems', JSON.stringify(items));
+                        console.log('Panier sauvegardé dans localStorage:', items);
+                    } catch (e) { 
+                        console.error('Erreur sauvegarde localStorage:', e);
+                        alert('Erreur: le panier ne peut pas être sauvegardé. Assurez-vous que le stockage du navigateur est activé.');
+                    }
+                }
+
+        // Navigation handler
+        function handleNavigation(event, page) {
+            event.preventDefault();
+            console.log("Navigating to:", page);
+            
+            if (page === 'checkout') {
+                window.location.href = 'checkout.html';
+            } else {
+                // In a real application, this would trigger page routing
+                alert("Navigating to " + page.replace("-", " ") + " page");
+            }
+        }
+
+        // Toggle mobile menu
+        function toggleMobileMenu() {
+            const menu = document.getElementById("mobile-menu");
+            menu.classList.toggle("hidden");
+        }
+
+        // Toggle search bar
+        function toggleSearch() {
+            const searchBar = document.getElementById("search-bar");
+            searchBar.classList.toggle("hidden");
+        }
+
+        // Toggle cart modal
+        function toggleCart() {
+            const cartModal = document.getElementById("cart-modal");
+            cartModal.classList.toggle("hidden");
+            updateCartDisplay();
+        }
+
+        // Search by tag
+        function searchByTag(tag) {
+            const searchInput = document.querySelector("#search-bar input");
+            searchInput.value = tag;
+            console.log("Searching for:", tag);
+            alert("Searching for " + tag + " music");
+        }
+
+        // Generate product card HTML
+        function generateProductCard(product, isNewArrival = false) {
+            const discount = product.originalPrice ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : 0;
+            const imgSrc = product.image ? product.image : `https://picsum.photos/400/300?random=${product.imageId}`;
+
+            // Normalize formats: support `product.formats` (array) or `product.format` (string)
+            const formats = product.formats ? product.formats : (product.format ? (Array.isArray(product.format) ? product.format : [product.format]) : []);
+            const badgesHtml = formats && formats.length ? `
+                <div class="absolute top-2 left-2 flex items-center space-x-2">
+                    ${formats.map(f => {
+                        if (/vinyl/i.test(f)) {
+                            return `<div class="bg-vinyl-black text-vinyl-gold px-2 py-1 rounded text-xs font-bold"><i class="fas fa-record-vinyl mr-1"></i>VINYL</div>`;
+                        } else {
+                            return `<div class="bg-cd-blue text-white px-2 py-1 rounded text-xs font-bold"><i class="fas fa-compact-disc mr-1"></i>CD</div>`;
+                        }
+                    }).join('')}
+                </div>
+            ` : '';
+
+            return `
+                <div class="bg-white rounded-xl shadow-md overflow-hidden hover-lift">
+                    <div class="relative">
+                        <img 
+                            src="${imgSrc}" 
+                            alt="${product.title} by ${product.artist}" 
+                            class="w-full h-48 object-contain bg-gray-100"
+                            loading="lazy"
+                        >
+                        ${badgesHtml}
+                        
+                        ${isNewArrival && product.isNew ? `
+                            <div class="absolute bottom-2 left-2 bg-green-500 text-white px-2 py-1 rounded text-xs font-bold">
+                                NEW
+                            </div>
+                        ` : ""}
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg text-primary mb-1">${product.title}</h3>
+                        <p class="text-gray-600 mb-2">${product.artist}</p>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center">
+                                <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                <span class="text-sm font-medium">${product.rating}</span>
+                                <span class="text-gray-500 text-sm ml-1">(${Math.floor(Math.random() * 100) + 50})</span>
+                            </div>
+                            <span class="text-xs px-2 py-1 rounded ${product.condition === "Mint" ? "bg-green-100 text-green-800" : product.condition === "New" ? "bg-blue-100 text-blue-800" : "bg-yellow-100 text-yellow-800"}">
+                                ${product.condition}
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                ${product.originalPrice ? `
+                                    <div class="flex items-center">
+                                        <span class="text-2xl font-bold text-primary">$${product.price.toFixed(2)}</span>
+                                        <span class="text-gray-500 line-through ml-2">$${product.originalPrice.toFixed(2)}</span>
+                                    </div>
+                                ` : `
+                                    <span class="text-2xl font-bold text-primary">$${product.price.toFixed(2)}</span>
+                                `}
+                                <p class="text-xs text-gray-500 mt-1">${product.year} • ${product.genre}</p>
+                            </div>
+                            <button class="bg-music-red hover:bg-red-600 text-white p-2 rounded-full transition-colors" onclick="addToCart(${product.id})">
+                                <i class="fas fa-shopping-cart"></i>
+                            </button>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2">${product.stock} left in stock</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Generate cart item HTML
+        function generateCartItem(item) {
+            const imgSrc = item.image ? item.image : `https://picsum.photos/80/80?random=${item.imageId}`;
+
+            return `
+                <div class="flex items-center space-x-4 p-3 bg-gray-50 rounded-lg">
+                    <img 
+                        src="${imgSrc}" 
+                        alt="${item.title}" 
+                        class="w-16 h-16 object-cover rounded"
+                        loading="lazy"
+                    >
+                    <div class="flex-grow">
+                        <h4 class="font-medium text-primary">${item.title}</h4>
+                        <p class="text-sm text-gray-600">${item.artist}</p>
+                        <div class="flex items-center justify-between mt-1">
+                            <div class="flex items-center space-x-2">
+                                <button class="w-6 h-6 flex items-center justify-center border rounded" onclick="updateQuantity(${item.id}, -1)">
+                                    <i class="fas fa-minus text-xs"></i>
+                                </button>
+                                <span class="font-medium">${item.quantity}</span>
+                                <button class="w-6 h-6 flex items-center justify-center border rounded" onclick="updateQuantity(${item.id}, 1)">
+                                    <i class="fas fa-plus text-xs"></i>
+                                </button>
+                            </div>
+                            <span class="font-bold">$${(item.price * item.quantity).toFixed(2)}</span>
+                        </div>
+                    </div>
+                    <button class="text-gray-400 hover:text-red-500" onclick="removeFromCart(${item.id})">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        // Add to cart function
+        function addToCart(productId) {
+            const product = [...featuredProducts, ...newArrivals].find(p => p.id === productId);
+            if (!product) return;
+            let items = getCart();
+            const idx = items.findIndex(item => item.id === productId);
+            if (idx > -1) {
+                items[idx].quantity = (items[idx].quantity || 1) + 1;
+            } else {
+                const prodFormats = product.formats ? product.formats : (product.format ? (Array.isArray(product.format) ? product.format : [product.format]) : []);
+                const img = product.image ? product.image : undefined;
+                items.push({
+                    id: product.id,
+                    title: product.title,
+                    artist: product.artist,
+                    formats: prodFormats,
+                    price: product.price,
+                    quantity: 1,
+                    image: img,
+                    imageId: product.imageId
+                });
+            }
+            setCart(items);
+            updateCartCount();
+            alert(`${product.title} added to cart!`);
+        }
+
+        // Remove from cart
+        function removeFromCart(itemId) {
+            let items = getCart();
+            const index = items.findIndex(item => item.id === itemId);
+            if (index > -1) {
+                items.splice(index, 1);
+                setCart(items);
+                updateCartDisplay();
+                updateCartCount();
+            }
+        }
+
+        // Update quantity
+        function updateQuantity(itemId, change) {
+            let items = getCart();
+            const item = items.find(item => item.id === itemId);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity < 1) {
+                    removeFromCart(itemId);
+                } else {
+                    setCart(items);
+                    updateCartDisplay();
+                    updateCartCount();
+                }
+            }
+        }
+
+        // Update cart count display
+        function updateCartCount() {
+            const items = getCart();
+            const totalItems = Array.isArray(items) ? items.reduce((sum, item) => sum + (item.quantity || 1), 0) : 0;
+            document.getElementById("cart-count").textContent = totalItems;
+        }
+
+        // Update cart display
+        function updateCartDisplay() {
+            const items = getCart();
+            const cartItemsContainer = document.getElementById("cart-items");
+            const subtotalElement = document.getElementById("cart-subtotal");
+            const totalElement = document.getElementById("cart-total");
+            const shippingElement = document.getElementById("cart-shipping");
+            const shippingRow = document.getElementById("cart-shipping-row");
+            if (!Array.isArray(items) || items.length === 0) {
+                cartItemsContainer.innerHTML = `
+                    <div class="text-center py-8">
+                        <i class="fas fa-shopping-cart text-4xl text-gray-300 mb-4"></i>
+                        <p class="text-gray-500">Ton panier est vide</p>
+                    </div>
+                `;
+                subtotalElement.textContent = "$0.00";
+                totalElement.textContent = "$0.00";
+                if (shippingElement) shippingElement.textContent = "$0.00";
+                if (shippingRow) {
+                    shippingRow.style.opacity = '0';
+                    shippingRow.style.maxHeight = '0px';
+                }
+                return;
+            }
+            if (shippingRow) {
+                shippingRow.style.opacity = '1';
+                shippingRow.style.maxHeight = '200px';
+            }
+            cartItemsContainer.innerHTML = items.map(item => generateCartItem(item)).join("");
+            const subtotal = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const shipping = 50.00;
+            const total = subtotal + shipping;
+            if (shippingElement) shippingElement.textContent = `$${shipping.toFixed(2)}`;
+            subtotalElement.textContent = `$${subtotal.toFixed(2)}`;
+            totalElement.textContent = `$${total.toFixed(2)}`;
+        }
+        // Synchronisation temps réel entre onglets/pages
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'cartItems') {
+                updateCartCount();
+                updateCartDisplay();
+            }
+        });
+
+        // Initialize page
+        document.addEventListener("DOMContentLoaded", function() {
+            // Initialiser le panier au chargement
+            const el = document.getElementById('cart-count');
+            if (el) {
+                updateCartCount();
+                updateCartDisplay();
+            }
+
+            // Render featured products
+            const featuredContainer = document.querySelector(".grid.grid-cols-1.md\\:grid-cols-2.lg\\:grid-cols-4");
+            if (featuredContainer) {
+                featuredContainer.innerHTML = featuredProducts.map(product => generateProductCard(product)).join("");
+            }
+
+            // Render new arrivals
+            const newArrivalsContainer = document.querySelector(".grid.grid-cols-1.md\\:grid-cols-2.lg\\:grid-cols-3");
+            if (newArrivalsContainer) {
+                newArrivalsContainer.innerHTML = newArrivals.map(product => generateProductCard(product, true)).join("");
+            }
+
+            // Add event listeners for all navigation links
+            document.querySelectorAll("a").forEach(link => {
+                link.addEventListener("click", function(e) {
+                    if (this.getAttribute("href") === "#") {
+                        e.preventDefault();
+                    }
+                });
+            });
+        });
+
+        // Quand on revient sur la page (du cache ou après navigation)
+        window.addEventListener('pageshow', function() {
+            setTimeout(function() {
+                updateCartCount();
+                updateCartDisplay();
+            }, 0);
+        });
+
+        // Synchronisation temps réel entre onglets/pages
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'cartItems') {
+                updateCartCount();
+                updateCartDisplay();
+            }
+        });
+
+        // Close cart when clicking outside
+        document.addEventListener("click", function(event) {
+            const cartModal = document.getElementById("cart-modal");
+            const cartButton = document.querySelector("button[onclick=\"toggleCart()\"]");
+            
+            if (!cartModal.classList.contains("hidden") && 
+                !cartModal.contains(event.target) && 
+                event.target !== cartButton && 
+                !cartButton.contains(event.target)) {
+                cartModal.classList.add("hidden");
+            }
+        });
+    </script>
+</body>
+</html>

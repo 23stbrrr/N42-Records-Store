@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>En Savoir Plus - N°42 Records Store</title>
+    <meta name="description" content="Découvrez l'histoire de N°42 Records Store, notre mission et nos valeurs.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Bebas+Neue:wght@400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#000000",
+                        secondary: "#ffffff",
+                        accent: "#d24848",
+                        "vinyl-black": "#121212",
+                        "vinyl-gold": "#d4af37",
+                        "cd-blue": "#3182ce",
+                        "music-red": "#d24848"
+                    },
+                    fontFamily: {
+                        "inter": ["Oswald", "sans-serif"],
+                        "space": ["Bebas Neue", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d3748 100%);
+        }
+        .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .hover-lift:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50 font-inter">
+    <!-- Header & Navigation -->
+    <header class="gradient-bg text-white sticky top-0 z-50 shadow-lg">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between py-4">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <a href="1 SITE.html" class="flex items-center">
+                        <img src="https://i.imgur.com/l49Wg2q.png" alt="N42 Records Store Logo" class="h-16">
+                    </a>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="1 SITE.html" class="nav-link text-white hover:text-vinyl-gold transition-colors duration-200 font-medium" onclick="handleNavigation(event, 'home')">Home</a>
+                    <a href="en-savoir-plus.html" class="nav-link text-white hover:text-vinyl-gold transition-colors duration-200 font-medium">En Savoir Plus</a>
+                    <a href="contact.html" class="nav-link text-white hover:text-vinyl-gold transition-colors duration-200 font-medium">Nous Contacter</a>
+                </nav>
+
+                <!-- User Actions -->
+                <div class="flex items-center space-x-4">
+                    <button class="relative p-2 text-white hover:text-vinyl-gold transition-colors">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        <span class="absolute -top-1 -right-1 bg-music-red text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                    </button>
+                    <button class="p-2 text-white hover:text-vinyl-gold transition-colors">
+                        <i class="fas fa-search text-xl"></i>
+                    </button>
+                    <a href="#" class="hidden md:inline-block bg-music-red hover:bg-red-600 text-white px-6 py-2 rounded-full font-medium transition-colors duration-200">Inscris-toi</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-16">
+        <!-- Page Title -->
+        <section class="mb-16">
+            <h1 class="text-5xl font-space font-bold text-primary mb-4">À Propos de N°42 Records Store</h1>
+            <p class="text-xl text-gray-600 max-w-3xl">Propulsé par Underground Music Records, N°42 Records Store est une boutique musicale basée à Los Santos, dédiée aux vinyles et CD historiques, éditions limitées et sorties exclusives.</p>
+        </section>
+
+        <!-- Mission Section -->
+        <section class="mb-16">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                <div>
+                    <h2 class="text-4xl font-space font-bold text-primary mb-4">Notre Mission</h2>
+                    <p class="text-gray-600 mb-4">N°42 Records Store existe pour préserver et partager le patrimoine musical mondial. Nous croyons que la musique physique — qu'elle soit sur vinyle ou CD — offre une expérience authentique et intemporelle que nul ne peut remplacer.</p>
+                    <p class="text-gray-600 mb-4">Notre objectif est de connecter les collectionneurs, les mélomanes et les curieux avec des éditions rares, des remasters de qualité et des découvertes musicales qui enrichissent la vie.</p>
+                </div>
+                <div class="bg-gradient-to-br from-purple-900 to-blue-800 rounded-xl p-8 text-white">
+                    <i class="fas fa-compact-disc text-6xl mb-4 opacity-50"></i>
+                    <h3 class="text-2xl font-bold mb-2">Qualité avant tout</h3>
+                    <p>Chaque album est sélectionné avec soin pour garantir la meilleure expérience d'écoute.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Values Section -->
+        <section class="mb-16">
+            <h2 class="text-4xl font-space font-bold text-primary mb-8 text-center">Nos Valeurs</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white rounded-xl p-8 shadow-md hover-lift">
+                    <div class="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mb-4">
+                        <i class="fas fa-heart text-music-red text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-primary mb-3">Passion</h3>
+                    <p class="text-gray-600">Nous aimons la musique et cela se voit dans chaque interaction. Notre équipe vit et respire la musique chaque jour.</p>
+                </div>
+                <div class="bg-white rounded-xl p-8 shadow-md hover-lift">
+                    <div class="w-16 h-16 rounded-full bg-yellow-100 flex items-center justify-center mb-4">
+                        <i class="fas fa-star text-yellow-500 text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-primary mb-3">Excellence</h3>
+                    <p class="text-gray-600">Nos standards de qualité sont élevés. Chaque produit doit mériter une place dans une collection musicale.</p>
+                </div>
+                <div class="bg-white rounded-xl p-8 shadow-md hover-lift">
+                    <div class="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center mb-4">
+                        <i class="fas fa-handshake text-cd-blue text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-primary mb-3">Communauté</h3>
+                    <p class="text-gray-600">Nous construisons une communauté de collectionneurs qui se soutiennent et partagent leur amour de la musique.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Vinyl vs CD Info -->
+        <section class="mb-16">
+            <div class="bg-gradient-to-r from-gray-900 to-black rounded-2xl p-8 text-white">
+                <h2 class="text-3xl font-space font-bold mb-8 text-center">Pourquoi Vinyle et CD?</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-2xl font-bold mb-4">
+                            <i class="fas fa-record-vinyl text-vinyl-gold mr-2"></i>Le Vinyle
+                        </h3>
+                        <p class="text-gray-300 mb-4">Le vinyle offre une qualité sonore chaude et riche, avec une profondeur que seuls les puristes apprécient. C'est un format qui force à ralentir et à apprécier la musique complète.</p>
+                        <ul class="space-y-2 text-gray-300">
+                            <li><i class="fas fa-check text-vinyl-gold mr-2"></i>Éditions limitées et collectibles</li>
+                            <li><i class="fas fa-check text-vinyl-gold mr-2"></i>Couvertures artistiques magnifiques</li>
+                            <li><i class="fas fa-check text-vinyl-gold mr-2"></i>Durabilité exceptionnelle</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold mb-4">
+                            <i class="fas fa-compact-disc text-cd-blue mr-2"></i>Les CDs
+                        </h3>
+                        <p class="text-gray-300 mb-4">Les CDs offrent une reproduction numériquement fidèle avec des bonus exclusifs et des remasters. Pratiques, durables et souvent plus accessibles.</p>
+                        <ul class="space-y-2 text-gray-300">
+                            <li><i class="fas fa-check text-cd-blue mr-2"></i>Remasters de haute qualité</li>
+                            <li><i class="fas fa-check text-cd-blue mr-2"></i>Bonus tracks et livrets détaillés</li>
+                            <li><i class="fas fa-check text-cd-blue mr-2"></i>Boîtes de collection prestige</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact / CTA Section -->
+        <section class="mb-16">
+            <div class="bg-white rounded-xl shadow-lg p-8 text-center">
+                <h2 class="text-3xl font-space font-bold text-primary mb-4">Rejoignez Notre Communauté</h2>
+                <p class="text-gray-600 mb-8 max-w-2xl mx-auto">Vous avez des questions? Vous cherchez un album spécifique? Notre équipe est à votre disposition pour vous aider à trouver la pépite musicale que vous attendez.</p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="1 SITE.html" class="inline-block bg-music-red hover:bg-red-600 text-white px-8 py-3 rounded-full font-medium transition-colors">
+                        <i class="fas fa-shopping-cart mr-2"></i>Parcourir le Catalogue
+                    </a>
+                    <a href="https://discord.gg/CMDNU5b4xh" class="inline-block bg-primary hover:bg-gray-800 text-white px-8 py-3 rounded-full font-medium transition-colors">
+                        <i class="fas fa-envelope mr-2"></i>Nous Rejoindre
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-white pt-12 pb-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <h3 class="text-xl font-space font-bold mb-4">
+                        <img src="https://i.imgur.com/l49Wg2q.png" alt="N42 Records Store Logo" class="h-10">
+                    </h3>
+                    <p class="text-gray-400">Le meilleur marché de Vespucci pour les collectionneurs de musique.</p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Shop</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" onclick="handleNavigation(event, 'vinyls')">Vinyl Records</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" onclick="handleNavigation(event, 'cds')">CDs</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Support</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" onclick="handleNavigation(event, 'shipping-info')">Informations de livraison</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors" onclick="handleNavigation(event, 'shipping-info')">Politique de confidentialité</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 pt-8">
+                <p class="text-gray-500 text-sm">&copy; 2026 Underground Music Records. Tous les droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ===== Panier localStorage persistant =====
+        function getCart() {
+            try {
+                localStorage.setItem('_test', '1');
+                localStorage.removeItem('_test');
+                const cart = localStorage.getItem('cartItems');
+                if (!cart) return [];
+                const items = JSON.parse(cart);
+                return Array.isArray(items) ? items : [];
+            } catch (e) {
+                console.error('localStorage error:', e);
+                return [];
+            }
+        }
+
+        function setCart(items) {
+            try {
+                localStorage.setItem('_test', '1');
+                localStorage.removeItem('_test');
+                localStorage.setItem('cartItems', JSON.stringify(items));
+                console.log('Panier sauvegardé dans localStorage:', items);
+                updateCartCount();
+            } catch (e) {
+                console.error('Erreur sauvegarde localStorage:', e);
+                alert('Erreur: le panier ne peut pas être sauvegardé.');
+            }
+        }
+
+        function updateCartCount() {
+            const cartIcon = document.getElementById('cart-icon');
+            const cartCount = document.getElementById('cart-count');
+            const cart = getCart();
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            
+            if (cartCount) {
+                cartCount.textContent = totalItems;
+                cartCount.style.display = totalItems > 0 ? 'inline-block' : 'none';
+            }
+            if (cartIcon) {
+                if (totalItems > 0) {
+                    cartIcon.classList.add('text-music-red');
+                } else {
+                    cartIcon.classList.remove('text-music-red');
+                }
+            }
+        }
+
+        function updateCartDisplay() {
+            const cartItemsContainer = document.getElementById('cart-items-container');
+            if (!cartItemsContainer) return;
+            
+            const cart = getCart();
+            cartItemsContainer.innerHTML = '';
+            
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<div class="text-center text-gray-500 py-8">Panier vide</div>';
+                document.getElementById('cart-total').textContent = '0,00 €';
+                return;
+            }
+            
+            let total = 0;
+            cart.forEach(item => {
+                const itemHTML = generateCartItem(item);
+                cartItemsContainer.innerHTML += itemHTML;
+                total += item.price * item.quantity;
+            });
+            
+            document.getElementById('cart-total').textContent = total.toFixed(2) + ' €';
+        }
+
+        function generateCartItem(item) {
+            const itemTotal = (item.price * item.quantity).toFixed(2);
+            return `
+                <div class="flex gap-4 border-b pb-4 mb-4 last:border-b-0">
+                    <img src="${item.image}" alt="${item.name}" class="w-16 h-16 object-cover rounded">
+                    <div class="flex-1">
+                        <h3 class="text-gray-900 font-bold">${item.name}</h3>
+                        <p class="text-gray-600 text-sm">${item.artist || 'N42 Records'}</p>
+                        <div class="flex items-center gap-2 mt-2">
+                            <button onclick="updateQuantity(${item.id}, -1)" class="px-2 py-1 bg-gray-200 rounded">-</button>
+                            <span class="w-8 text-center">${item.quantity}</span>
+                            <button onclick="updateQuantity(${item.id}, 1)" class="px-2 py-1 bg-gray-200 rounded">+</button>
+                            <span class="ml-auto text-gray-900 font-bold">${itemTotal} €</span>
+                            <button onclick="removeFromCart(${item.id})" class="ml-2 px-2 py-1 text-red-500 hover:bg-red-50 rounded">✕</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function removeFromCart(productId) {
+            let cart = getCart();
+            cart = cart.filter(item => item.id !== productId);
+            setCart(cart);
+            updateCartDisplay();
+        }
+
+        function updateQuantity(productId, change) {
+            let cart = getCart();
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    setCart(cart);
+                    updateCartDisplay();
+                }
+            }
+        }
+
+        function toggleCart() {
+            const cartModal = document.getElementById('cart-modal');
+            if (cartModal) {
+                cartModal.classList.toggle('hidden');
+            }
+        }
+
+        // Fermer le panier
+        document.addEventListener('click', function(event) {
+            const cartModal = document.getElementById('cart-modal');
+            const cartToggle = document.getElementById('cart-icon');
+            if (cartModal && !cartModal.classList.contains('hidden')) {
+                if (!event.target.closest('#cart-modal') && !event.target.closest('#cart-icon')) {
+                    cartModal.classList.add('hidden');
+                }
+            }
+        });
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCartCount();
+            updateCartDisplay();
+        });
+
+        // Synchronisation sur changement de page
+        window.addEventListener('pageshow', function() {
+            setTimeout(function() {
+                updateCartCount();
+                updateCartDisplay();
+            }, 0);
+        });
+
+        // Synchronisation cross-tab
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'cartItems') {
+                updateCartCount();
+                updateCartDisplay();
+            }
+        });
+    </script>
+</body>
+</html>
