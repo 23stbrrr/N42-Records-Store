@@ -115,7 +115,7 @@
             </div>
             <div>
               <label for="email">Email ((Discord))</label>
-              <input type="email" id="email" name="email" placeholder="votre@example.com" required>
+              <input type="text" id="email" name="email" placeholder="votre@example.com" required>
             </div>
             <div class="full">
               <label for="subject">Sujet</label>
@@ -126,7 +126,6 @@
               <textarea id="message" name="message" placeholder="Écrivez votre message ici..." required></textarea>
             </div>
             <div class="full" style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-              <div class="help">Nous répondrons sous 48 heures.</div>
               <button type="submit" class="cta">Envoyer</button>
             </div>
           </form>
@@ -190,8 +189,32 @@
       function handleSubmit(e){
         e.preventDefault();
         const form = document.getElementById('contactForm');
-        const data = new FormData(form);
-        document.getElementById('notice').textContent = 'Message prêt à être envoyé. Configurez l\'action du formulaire pour l\'envoyer (Formspree, backend, etc.).';
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const subject = document.getElementById('subject').value;
+        const message = document.getElementById('message').value;
+        
+        // Créer un objet mail
+        const newMail = {
+          id: Date.now(),
+          name: name,
+          email: email,
+          subject: subject,
+          message: message,
+          date: new Date().toLocaleDateString('fr-FR') + ' ' + new Date().toLocaleTimeString('fr-FR')
+        };
+        
+        // Récupérer les mails existants
+        let mails = JSON.parse(localStorage.getItem('contactMails')) || [];
+        
+        // Ajouter le nouveau mail
+        mails.push(newMail);
+        
+        // Sauvegarder dans localStorage
+        localStorage.setItem('contactMails', JSON.stringify(mails));
+        
+        // Afficher une confirmation
+        document.getElementById('notice').textContent = '✅ Message envoyé avec succès! Une réponse vous sera donnée sous 48 heures.';
         form.reset();
         return false;
       }

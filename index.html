@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>N°42 Records Store</title>
-    <meta name="description" content="Online marketplace for vinyl records and CDs. Buy, sell, and discover rare music collections.">
+    <meta name="description" content="Plateforme de N°42 Records Store en ligne, pour les vinyles et CDs. Découvrez des collections exclusives, des éditions limitées et des classiques rares.">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Bebas+Neue:wght@400&display=swap" rel="stylesheet">
@@ -67,9 +67,58 @@
             max-height: 200px;
             opacity: 1;
         }
+        /* Carousel styles */
+        .carousel-slide {
+            animation: fadeInOut 5s ease-in-out infinite;
+            opacity: 0;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+        .carousel-slide.active {
+            opacity: 1;
+            animation: fadeInOut 5s ease-in-out;
+        }
+        @keyframes fadeInOut {
+            0% { opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        .carousel-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+        .carousel-indicators {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+            z-index: 30;
+        }
+        .carousel-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        .carousel-dot.active {
+            background-color: #d24848;
+            border-color: #d24848;
+            transform: scale(1.2);
+        }
+        .carousel-dot:hover {
+            background-color: rgba(255, 255, 255, 0.8);
+        }
     </style>
 </head>
-<body class="min-h-screen bg-gray-50 font-inter">
+<body class="min-h-screen font-inter" style="background-size: cover; background-position: center; background-image: url('https://i.imgur.com/placeholder.jpg'); background-attachment: fixed;">
     <!-- Header & Navigation -->
     <header class="gradient-bg text-white sticky top-0 z-50 shadow-lg">
         <div class="container mx-auto px-4">
@@ -123,34 +172,17 @@
         </div>
     </header>
 
+    <!-- Hero Section -->
+    <a href="https://www.youtube.com/watch?v=YmaFKCqRLBk" target="_blank" style="display: block; text-decoration: none;">
+        <section class="w-full bg-cover bg-center cursor-pointer hover:opacity-90 transition-opacity" style="aspect-ratio: 16/3; background-image: url('https://i.imgur.com/rPiANoM.png'); background-size: cover; background-position: center;">
+            <div class="relative h-full">
+                <div class="absolute inset-0 bg-black bg-opacity-30"></div>
+            </div>
+        </section>
+    </a>
+
     <!-- Main Content -->
     <main class="container mx-auto px-4 py-8">
-            <!-- Hero Section (full-width background, content aligned to container) -->
-            <section class="mb-16">
-                <div class="-mx-4 sm:-mx-6 lg:-mx-8">
-                    <div class="gradient-bg rounded-2xl p-8 md:p-12 text-white overflow-hidden relative">
-                        <div class="container mx-auto px-4">
-                            <div class="absolute right-8 top-8 opacity-10">
-                                <i class="fas fa-compact-disc text-9xl record-spin"></i>
-                            </div>
-                            <div class="relative z-10 max-w-2xl">
-                                <h2 class="text-4xl md:text-5xl font-space font-bold mb-4">Découvrez des collections musicales exclusives</h2>
-                                <p class="text-xl text-gray-300 mb-8">L'Ultime marché des amateurs de vinyles et CDs. Trouvez des éditions rares, sorties limitées, et des classiques de tous les genres.</p>
-                                <div class="flex flex-col sm:flex-row gap-4">
-                                    <button class="bg-music-red hover:bg-red-600 text-white px-8 py-3 rounded-full font-medium text-lg transition-colors duration-200 flex items-center justify-center" onclick="handleNavigation(event, 'explore')">
-                                        <i class="fas fa-record-vinyl mr-2"></i>
-                                        Explorer Les Vinyles
-                                    </button>
-                                    <button class="bg-cd-blue hover:bg-blue-600 text-white px-8 py-3 rounded-full font-medium text-lg transition-colors duration-200 flex items-center justify-center" onclick="handleNavigation(event, 'explore-cds')">
-                                        <i class="fas fa-compact-disc mr-2"></i>
-                                        Explorer Les CDs
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
 
                                         <div class="container mx-auto px-4 pb-16">
                                               <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 justify-center">
